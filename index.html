@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Persistent No</title>
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            background: #121212;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            color: #00ff00;
+        }
+
+        .yes-box {
+            padding: 20px 50px;
+            background: #27ae60;
+            color: white;
+            border: 4px solid #2ecc71;
+            font-weight: bold;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        #noBtn {
+            position: absolute;
+            padding: 15px 40px;
+            background: #c0392b;
+            color: white;
+            border: 3px solid #e74c3c;
+            font-weight: bold;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 200;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.6);
+            user-select: none;
+        }
+
+        /* EFFECT: Motion Blur during move */
+        .warping {
+            filter: blur(4px) brightness(1.5);
+            transform: scaleX(1.5);
+        }
+
+        /* EFFECT: Glitchy Shake */
+        .glitch {
+            animation: shake 0.2s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            25% { transform: translate(-1px, -2px); }
+            50% { transform: translate(-2px, 1px); }
+            100% { transform: translate(1px, -1px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="status">MÀY CÓ NGU KHÔNG?</h1>
+
+    <button class="yes-box" id="yesBtn" onclick="youWon()">YES</button>
+    <button id="noBtn" onmouseover="dodge()">NO</button>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const status = document.getElementById('status');
+
+        // Initial starting position
+        noBtn.style.left = (window.innerWidth / 2 + 120) + 'px';
+        noBtn.style.top = (window.innerHeight / 2 - 25) + 'px';
+
+        function dodge() {
+            const yesRect = yesBtn.getBoundingClientRect();
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            const buffer = 100; // Force-field radius around Yes button
+
+            let newX, newY, safe;
+
+            // Find a new spot immediately
+            do {
+                newX = Math.random() * (window.innerWidth - btnWidth);
+                newY = Math.random() * (window.innerHeight - btnHeight);
+
+                // Ensure it doesn't touch the Yes Box area
+                safe = (
+                    newX > yesRect.right + buffer || 
+                    newX + btnWidth < yesRect.left - buffer || 
+                    newY > yesRect.bottom + buffer || 
+                    newY + btnHeight < yesRect.top - buffer
+                );
+            } while (!safe);
+
+            // FUN EFFECT: Add blur/warp class
+            noBtn.classList.add('warping');
+            noBtn.classList.add('glitch');
+
+            // Apply new position
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+
+            // Change text randomly
+            const insults = ["Gà!", "Được có thế?", "Haha!", "Bruh.", "Non?", "Chậm vậy?"];
+            noBtn.innerText = insults[Math.floor(Math.random() * insults.length)];
+
+            // Remove visual effects after move is done
+            setTimeout(() => {
+                noBtn.classList.remove('warping');
+                noBtn.classList.remove('glitch');
+            }, 150);
+        }
+
+        function youWon() {
+            status.innerText = "Chịu bố";
+            noBtn.style.display = 'none';
+            yesBtn.innerText = "NGU";
+            document.body.style.background = "#2ecc71";
+        }
+    </script>
+</body>
+</html>
